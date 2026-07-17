@@ -7,7 +7,7 @@ import streamlit as st
 from auth import require_login, current_user, logout
 from database import get_icp, update_icp, get_all_users, get_leads
 from utils import PROTECTED_FIELDS
-from theme import inject_css, page_sidebar, hero, chip
+from theme import inject_css, page_sidebar, hero, chip, section_label
 from ai_client import get_api_key
 
 st.set_page_config(page_title="Settings · Beacon", page_icon="⚙️", layout="wide")
@@ -15,7 +15,7 @@ user = require_login()
 inject_css()
 page_sidebar(user, logout_fn=logout)
 
-hero("Settings", "Configure the ICP, connect an AI provider, manage users, and review fairness rules.", "⚙️")
+hero("Settings", "Configure the ICP, connect an AI provider, manage users, and review fairness rules.", "gear")
 
 tab_icp, tab_ai, tab_users, tab_fairness = st.tabs(
     ["🎯  ICP Settings", "🤖  AI Configuration", "👥  Users", "⚖️  Fairness & Governance"]
@@ -108,7 +108,7 @@ with tab_users:
 
 with tab_fairness:
     st.markdown('<div class="card">', unsafe_allow_html=True)
-    st.subheader("Module 11 — Fairness & Governance")
+    section_label("Module 11 — Fairness & Governance", "hot", "shield")
     st.error("🚫 The AI must **never** use the following as scoring or enrichment inputs:")
     st.markdown("".join(chip(f.capitalize()) for f in sorted(PROTECTED_FIELDS)), unsafe_allow_html=True)
     st.write("")

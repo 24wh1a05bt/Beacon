@@ -28,6 +28,40 @@ def _clean_html(s: str) -> str:
     """
     return "".join(line.strip() for line in s.strip().splitlines())
 
+
+# Feather/Linear-style stroke icon set — replaces emoji in hero banners and
+# KPI cards so the app reads as a designed product rather than a demo.
+_ICONS = {
+    "dashboard": '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    "inbox": '<path d="M3 12h4.5l1.5 3h6l1.5-3H21"/><path d="M5 12 3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2l-2 6"/><path d="M3 12v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6"/>',
+    "list": '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1" fill="currentColor" stroke="none"/>',
+    "search": '<circle cx="10.5" cy="10.5" r="6.5"/><line x1="20" y1="20" x2="15.5" y2="15.5"/>',
+    "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3,7 12,13 21,7"/>',
+    "chart": '<rect x="4" y="12" width="3.6" height="8" rx="1" fill="currentColor" stroke="none"/><rect x="10.2" y="6" width="3.6" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="16.4" y="14" width="3.6" height="6" rx="1" fill="currentColor" stroke="none"/>',
+    "document": '<rect x="5" y="3" width="14" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/>',
+    "gear": '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="2.6 2.6"/>',
+    "flame": '<path d="M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-2 1-3 2-4-.5 2 .5 3 2 3s2.5-1.5 1-3c-1.5-1.5-2-4 1-6z" fill="currentColor" stroke="none"/>',
+    "leaf": '<path d="M20 4C10 4 4 10 4 18c8 0 14-6 14-14z" fill="currentColor" stroke="none"/><line x1="6.5" y1="17.5" x2="16" y2="8" stroke="white" stroke-width="1.3"/>',
+    "x-circle": '<circle cx="12" cy="12" r="9"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/>',
+    "check-circle": '<circle cx="12" cy="12" r="9"/><polyline points="8,12.5 11,15.5 16,9"/>',
+    "target": '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.3"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/>',
+    "clock": '<circle cx="12" cy="12" r="9"/><line x1="12" y1="12" x2="12" y2="7"/><line x1="12" y1="12" x2="16" y2="14"/>',
+    "users": '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.5 2.5-6 5.5-6s5.5 2.5 5.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.2 14.3c2.2.7 3.8 2.9 3.8 5.7"/>',
+    "shield": '<path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6z"/><polyline points="9,12 11,14.5 15,9.5"/>',
+    "sparkle": '<path d="M12 3l1.4 5.6L19 10l-5.6 1.4L12 17l-1.4-5.6L5 10l5.6-1.4z" fill="currentColor" stroke="none"/>',
+    "plug": '<path d="M8 3v4M16 3v4M6 8h12v3a6 6 0 0 1-12 0V8z"/><path d="M9 17v2a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-2"/>',
+    "send": '<path d="M3 11.5 20 4 12.5 20 10 13 3 11.5z" fill="currentColor" stroke="none"/>',
+    "layers": '<path d="M12 3 21 8 12 13 3 8z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/>',
+    "help-circle": '<circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.7 2.7 0 1 1 3.9 2.4c-.9.5-1.3 1-1.3 1.9"/><circle cx="12" cy="16.7" r=".7" fill="currentColor" stroke="none"/>',
+}
+
+
+def svg_icon(key: str, size: int = 20, color: str = "currentColor", stroke_width: float = 1.8) -> str:
+    inner = _ICONS.get(key, _ICONS["dashboard"])
+    return (f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" '
+            f'stroke="{color}" stroke-width="{stroke_width}" stroke-linecap="round" '
+            f'stroke-linejoin="round" style="display:block;">{inner}</svg>')
+
 COLORS = {
     "ink": "#1E2233",
     "ink_muted": "#6B7280",
@@ -168,16 +202,31 @@ def inject_css():
             color: {COLORS['primary']};
         }}
 
+        div[data-testid="stTabs"] div[data-baseweb="tab-list"] {{
+            gap: 4px; background: {COLORS['paper']}; padding: 4px;
+            border-radius: 12px; border: 1px solid {COLORS['border']};
+            box-shadow: 0 2px 8px rgba(30,34,51,0.04);
+        }}
         div[data-testid="stTabs"] button[role="tab"] {{
             font-weight: 700;
             font-family: 'Inter', sans-serif;
+            border-radius: 8px !important;
+            color: {COLORS['ink_muted']};
+            transition: all 0.15s ease;
+        }}
+        div[data-testid="stTabs"] button[role="tab"]:hover {{
+            background: {COLORS['primary_soft']};
+            color: {COLORS['primary_dark']};
         }}
         div[data-testid="stTabs"] button[aria-selected="true"] {{
-            color: {COLORS['primary']} !important;
+            color: #FFFFFF !important;
+            background: {GRADIENT_BTN} !important;
         }}
         div[data-testid="stTabs"] div[data-baseweb="tab-highlight"] {{
-            background: {GRADIENT_BTN} !important;
-            height: 3px !important;
+            display: none !important;
+        }}
+        div[data-testid="stTabs"] div[data-baseweb="tab-border"] {{
+            display: none !important;
         }}
 
         div[data-testid="stExpander"] {{
@@ -186,6 +235,10 @@ def inject_css():
             border-left: 4px solid {COLORS['primary']};
             border-radius: 12px;
             box-shadow: 0 2px 10px rgba(30,34,51,0.05);
+            transition: box-shadow 0.18s ease;
+        }}
+        div[data-testid="stExpander"]:hover {{
+            box-shadow: 0 6px 18px rgba(30,34,51,0.09);
         }}
 
         div[data-testid="stDataFrame"] {{
@@ -198,6 +251,41 @@ def inject_css():
         div[data-baseweb="notification"] {{
             border-radius: 12px !important;
             border-left-width: 4px !important;
+        }}
+
+        /* ---------------- Form inputs ---------------- */
+        .stTextInput label, .stTextArea label, .stNumberInput label,
+        .stSelectbox label, .stMultiSelect label, .stDateInput label {{
+            font-size: 12.5px !important; font-weight: 700 !important;
+            letter-spacing: 0.02em; color: {COLORS['ink']} !important;
+            text-transform: uppercase; opacity: 0.72;
+        }}
+        div[data-baseweb="base-input"], div[data-baseweb="textarea"],
+        div[data-baseweb="select"] > div {{
+            border-radius: 10px !important;
+            border-color: {COLORS['border']} !important;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }}
+        div[data-baseweb="base-input"]:focus-within, div[data-baseweb="textarea"]:focus-within,
+        div[data-baseweb="select"] > div:focus-within {{
+            border-color: {COLORS['primary']} !important;
+            box-shadow: 0 0 0 3px {COLORS['primary_soft']} !important;
+        }}
+        .stTextInput input, .stTextArea textarea, .stNumberInput input {{
+            border-radius: 10px !important;
+        }}
+        div[data-testid="stFileUploaderDropzone"] {{
+            border-radius: 12px !important; border: 1.5px dashed {COLORS['primary_light']} !important;
+            background: {COLORS['primary_soft']} !important;
+        }}
+        div[data-testid="stForm"] {{
+            border: 1px solid {COLORS['border']}; border-radius: 14px;
+            padding: 4px 4px 0 4px; background: transparent;
+        }}
+
+        /* ---------------- Progress / gauges ---------------- */
+        div[data-testid="stProgress"] > div > div {{
+            background: {GRADIENT_BTN} !important;
         }}
 
         /* ---------------- Beacon brand header ---------------- */
@@ -250,6 +338,11 @@ def inject_css():
             width: 160px; height: 160px; border-radius: 50%;
             background: rgba(245,158,11,0.14);
         }}
+        .hero-texture {{
+            position: absolute; inset: 0;
+            background-image: repeating-linear-gradient(115deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 1px, transparent 1px, transparent 14px);
+            pointer-events: none;
+        }}
         .hero-icon {{
             display: inline-flex; align-items: center; justify-content: center;
             width: 44px; height: 44px; border-radius: 12px;
@@ -274,7 +367,9 @@ def inject_css():
             padding: 18px 20px;
             box-shadow: 0 4px 16px rgba(30,34,51,0.06);
             margin-bottom: 14px;
+            transition: box-shadow 0.18s ease;
         }}
+        .card:hover {{ box-shadow: 0 8px 22px rgba(30,34,51,0.10); }}
 
         .kpi-grid {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 6px; }}
         .kpi-card {{
@@ -282,9 +377,16 @@ def inject_css():
             box-shadow: 0 4px 16px rgba(30,34,51,0.08);
             border: 1px solid rgba(0,0,0,0.04);
             position: relative; overflow: hidden;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }}
+        .kpi-card:hover {{
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(30,34,51,0.14);
         }}
         .kpi-card .kpi-icon {{
-            font-size: 18px; margin-bottom: 6px; display: inline-block;
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 30px; height: 30px; border-radius: 8px;
+            background: rgba(255,255,255,0.65); margin-bottom: 8px;
         }}
         .kpi-label {{ font-size: 11.5px; font-weight: 700;
                        text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.75; }}
@@ -352,13 +454,15 @@ def brand_header(tagline: str = "AI Lead Qualification & Outreach"):
     )
 
 
-def hero(title: str, subtitle: str = "", icon: str = "🎯"):
+def hero(title: str, subtitle: str = "", icon: str = "dashboard"):
     """Bold gradient page-header banner, used in place of st.title() on every page."""
     subtitle_html = f'<div class="hero-subtitle">{_html.escape(subtitle)}</div>' if subtitle else ""
+    icon_svg = svg_icon(icon, size=22, color="#FFFFFF", stroke_width=1.8)
     st.markdown(
         _clean_html(f"""
         <div class="hero">
-            <div class="hero-icon">{icon}</div>
+            <div class="hero-texture"></div>
+            <div class="hero-icon">{icon_svg}</div>
             <div class="hero-title">{_html.escape(title)}</div>
             {subtitle_html}
         </div>
@@ -391,12 +495,13 @@ def avatar_initials(name: str, size: int = 36) -> str:
             f'font-size:{font_size}px;">{initials}</div>')
 
 
-def kpi_card(label: str, value, sub: str = "", icon: str = "📊", color_key: str = "primary") -> str:
+def kpi_card(label: str, value, sub: str = "", icon: str = "dashboard", color_key: str = "primary") -> str:
     color = COLORS.get(color_key, COLORS["primary"])
     soft = COLORS.get(f"{color_key}_soft", COLORS["primary_soft"])
+    icon_svg = svg_icon(icon, size=18, color=color, stroke_width=1.9)
     return _clean_html(f"""
     <div class="kpi-card" style="background:linear-gradient(160deg, {soft} 0%, #FFFFFF 75%); border-top:3px solid {color};">
-        <span class="kpi-icon">{icon}</span>
+        <span class="kpi-icon">{icon_svg}</span>
         <div class="kpi-label" style="color:{color};">{_html.escape(label)}</div>
         <div class="kpi-value" style="color:{COLORS['ink']};">{value}</div>
         <div class="kpi-sub" style="color:{COLORS['ink_muted']};">{_html.escape(str(sub))}</div>
@@ -416,13 +521,31 @@ def kpi_row(items: list):
             color_key = "primary"
         else:
             label, value, sub = item
-            icon, color_key = "📊", "primary"
+            icon, color_key = "dashboard", "primary"
         cards.append(kpi_card(label, value, sub, icon, color_key))
     st.markdown(f'<div class="kpi-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
 
 
 def chip(text: str) -> str:
     return f'<span class="chip">{_html.escape(str(text))}</span>'
+
+
+def section_label(text: str, color_key: str = "primary", icon: str = None):
+    """A small, styled section heading (colored dot or icon + uppercase label +
+    thin rule) — used instead of raw '##### Text' markdown for a designed feel."""
+    color = COLORS.get(color_key, COLORS["primary"])
+    icon_html = f'<span style="display:inline-flex;">{svg_icon(icon, size=15, color=color, stroke_width=2)}</span>' if icon else \
+        f'<span style="width:7px;height:7px;border-radius:50%;background:{color};display:inline-block;"></span>'
+    st.markdown(
+        _clean_html(f"""
+        <div style="display:flex;align-items:center;gap:8px;margin:6px 0 10px 0;">
+            {icon_html}
+            <span style="font-size:12.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:{color};">{_html.escape(text)}</span>
+            <span style="flex:1;height:1px;background:{COLORS['border']};"></span>
+        </div>
+        """),
+        unsafe_allow_html=True,
+    )
 
 
 def page_sidebar(user, logout_fn=None):
@@ -454,9 +577,14 @@ def page_sidebar(user, logout_fn=None):
         st.caption("Beacon v1.0 · SOC2-style audit trail\nNo email ever sends without approval.")
 
 
-def empty_state(message: str, icon: str = "🔍"):
+def empty_state(message: str, icon: str = "search"):
+    icon_svg = svg_icon(icon, size=26, color=COLORS["primary"], stroke_width=1.7)
     st.markdown(
-        f'<div class="empty-state"><div style="font-size:30px;">{icon}</div>'
-        f'<div style="margin-top:8px;">{_html.escape(message)}</div></div>',
+        _clean_html(f"""
+        <div class="empty-state">
+            <div style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:{COLORS['primary_soft']};margin:0 auto;">{icon_svg}</div>
+            <div style="margin-top:12px;">{_html.escape(message)}</div>
+        </div>
+        """),
         unsafe_allow_html=True,
     )

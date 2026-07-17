@@ -8,7 +8,7 @@ import streamlit as st
 
 from auth import require_login, current_user, logout
 from database import get_leads, get_all_drafts, get_audit_logs
-from theme import inject_css, page_sidebar, hero, kpi_row, empty_state, COLORS
+from theme import inject_css, page_sidebar, hero, kpi_row, empty_state, COLORS, section_label
 
 st.set_page_config(page_title="Analytics · Beacon", page_icon="📊", layout="wide")
 require_login()
@@ -16,13 +16,13 @@ user = current_user()
 inject_css()
 page_sidebar(user, logout_fn=logout)
 
-hero("Analytics", "Module 13 evaluation metrics: score accuracy proxy, approval rate, conversion funnel, and fairness compliance.", "📊")
+hero("Analytics", "Module 13 evaluation metrics: score accuracy proxy, approval rate, conversion funnel, and fairness compliance.", "chart")
 
 leads = get_leads()
 drafts = get_all_drafts()
 
 if not leads:
-    empty_state("No lead data yet — analytics will populate once leads are scored.", "📊")
+    empty_state("No lead data yet — analytics will populate once leads are scored.", "chart")
     st.stop()
 
 df = pd.DataFrame(leads)
@@ -47,11 +47,11 @@ for d in drafts:
 avg_response_hours = round(sum(draft_lead_pairs) / len(draft_lead_pairs) / 3600, 2) if draft_lead_pairs else None
 
 kpi_row([
-    ("Total Leads", len(df), "", "📋", "primary"),
-    ("Scored Leads", len(scored), f"{len(df) - len(scored)} unscored", "🎯", "unscored"),
-    ("Avg Lead Score", avg_score, "out of 100", "📈", "beacon"),
-    ("Human Approval Rate", f"{approval_rate}%", f"{len(total_reviewed)} reviewed", "✅", "success"),
-    ("Avg Response Time", f"{avg_response_hours}h" if avg_response_hours is not None else "—", "lead → first draft", "⏱️", "hot"),
+    ("Total Leads", len(df), "", "inbox", "primary"),
+    ("Scored Leads", len(scored), f"{len(df) - len(scored)} unscored", "check-circle", "unscored"),
+    ("Avg Lead Score", avg_score, "out of 100", "target", "beacon"),
+    ("Human Approval Rate", f"{approval_rate}%", f"{len(total_reviewed)} reviewed", "shield", "success"),
+    ("Avg Response Time", f"{avg_response_hours}h" if avg_response_hours is not None else "—", "lead → first draft", "clock", "hot"),
 ])
 
 st.write("")
@@ -62,7 +62,7 @@ PLOTLY_TEMPLATE = dict(
 )
 
 with col1:
-    st.markdown("##### Classification distribution")
+    section_label("Classification distribution", "primary", "dashboard")
     class_counts = df["classification"].value_counts().reset_index()
     class_counts.columns = ["classification", "count"]
     fig = px.pie(class_counts, names="classification", values="count", hole=0.55,
@@ -73,19 +73,19 @@ with col1:
     st.plotly_chart(fig, use_container_width=True)
 
 with col2:
-    st.markdown("##### Score distribution")
+    section_label("Score distribution", "beacon", "chart")
     if len(scored):
         fig2 = px.histogram(scored, x="score", nbins=20, color_discrete_sequence=[COLORS["primary"]])
         fig2.update_layout(**PLOTLY_TEMPLATE, margin=dict(t=10, b=10), bargap=0.05)
         st.plotly_chart(fig2, use_container_width=True)
     else:
-        empty_state("No scored leads yet.", "🎯")
+        empty_state("No scored leads yet.", "target")
 
 st.divider()
 col3, col4 = st.columns(2)
 
 with col3:
-    st.markdown("##### Email draft outcomes")
+    section_label("Email draft outcomes", "unscored", "mail")
     if drafts:
         ddf = pd.DataFrame(drafts)
         status_counts = ddf["status"].value_counts().reset_index()
@@ -96,10 +96,10 @@ with col3:
         fig3.update_layout(**PLOTLY_TEMPLATE, showlegend=False, margin=dict(t=10, b=10))
         st.plotly_chart(fig3, use_container_width=True)
     else:
-        empty_state("No email drafts generated yet.", "✉️")
+        empty_state("No email drafts generated yet.", "mail")
 
 with col4:
-    st.markdown("##### SQL conversion funnel (proxy)")
+    section_label("SQL conversion funnel (proxy)", "success", "layers")
     funnel_df = pd.DataFrame({
         "stage": ["Leads Received", "Enriched/Scored", "Hot", "Email Approved", "Email Sent"],
         "count": [

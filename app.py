@@ -15,7 +15,7 @@ import streamlit as st
 
 from database import init_db, get_leads, get_all_drafts, get_audit_logs
 from auth import login, logout, current_user
-from theme import inject_css, brand_header, hero, kpi_row, classification_badge, avatar_initials, empty_state, page_sidebar
+from theme import inject_css, brand_header, hero, kpi_row, classification_badge, avatar_initials, empty_state, page_sidebar, section_label
 
 st.set_page_config(page_title="Beacon — Lead Qualification & Outreach", page_icon="🛰️", layout="wide")
 init_db()
@@ -72,7 +72,7 @@ def render_dashboard():
 
     hour = datetime.now().hour
     greeting = "Good morning" if hour < 12 else ("Good afternoon" if hour < 18 else "Good evening")
-    hero("Pipeline Overview", f"{greeting}, {user['name'].split(' ')[0]} 👋 — here's where every lead stands right now.", "🛰️")
+    hero("Pipeline Overview", f"{greeting}, {user['name'].split(' ')[0]} — here's where every lead stands right now.", "dashboard")
 
     leads = get_leads()
     drafts = get_all_drafts()
@@ -86,18 +86,18 @@ def render_dashboard():
     new_today = [l for l in leads if l.get("created_at", "").startswith(datetime.utcnow().strftime("%Y-%m-%d"))]
 
     kpi_row([
-        ("Total Leads", len(leads), f"+{len(new_today)} today", "📋", "primary"),
-        ("Hot", len(hot), "Needs outreach", "🔴", "hot"),
-        ("Nurture", len(nurture), "In sequence", "🟡", "nurture"),
-        ("Disqualified", len(disq), "Archived", "⚪", "disqualified"),
-        ("Avg Score", avg_score, f"{len(unscored)} unscored", "🎯", "beacon"),
+        ("Total Leads", len(leads), f"+{len(new_today)} today", "inbox", "primary"),
+        ("Hot", len(hot), "Needs outreach", "flame", "hot"),
+        ("Nurture", len(nurture), "In sequence", "leaf", "nurture"),
+        ("Disqualified", len(disq), "Archived", "x-circle", "disqualified"),
+        ("Avg Score", avg_score, f"{len(unscored)} unscored", "target", "beacon"),
     ])
 
     st.write("")
     col_main, col_side = st.columns([2, 1], gap="large")
 
     with col_main:
-        st.markdown("##### 🚨 Needs your attention")
+        section_label("Needs your attention", "hot", "flame")
         if pending_drafts:
             for d in pending_drafts[:5]:
                 lead = next((l for l in leads if l["id"] == d["lead_id"]), None)
@@ -110,10 +110,10 @@ def render_dashboard():
                     st.switch_page("pages/4_Email_Approval.py")
                 st.markdown("<hr style='margin:6px 0;border-color:#E4E4F0;'>", unsafe_allow_html=True)
         else:
-            empty_state("No drafts waiting on review. You're all caught up.", "✅")
+            empty_state("No drafts waiting on review. You're all caught up.", "check-circle")
 
         st.write("")
-        st.markdown("##### 📋 Recently added leads")
+        section_label("Recently added leads", "primary", "inbox")
         if leads:
             df = pd.DataFrame(leads).head(8)
             df["classification"] = df["classification"]
@@ -126,19 +126,19 @@ def render_dashboard():
                 },
             )
         else:
-            empty_state("No leads yet — add your first lead to get started.", "📥")
+            empty_state("No leads yet — add your first lead to get started.", "inbox")
             if st.button("Go to Lead Intake", type="primary"):
                 st.switch_page("pages/1_Lead_Intake.py")
 
     with col_side:
-        st.markdown("##### ⚡ Quick actions")
+        section_label("Quick actions", "beacon", "sparkle")
         st.page_link("pages/1_Lead_Intake.py", label="📥 Add new leads", use_container_width=True)
         st.page_link("pages/2_Lead_List.py", label="⚙️ Enrich & score leads", use_container_width=True)
         st.page_link("pages/4_Email_Approval.py", label="✉️ Review outreach drafts", use_container_width=True)
         st.page_link("pages/5_Analytics.py", label="📊 View performance", use_container_width=True)
 
         st.write("")
-        st.markdown("##### 🎯 Funnel snapshot")
+        section_label("Funnel snapshot", "unscored", "target")
         total = max(len(leads), 1)
         for label, count, color in [
             ("Hot", len(hot), "#DC2626"), ("Nurture", len(nurture), "#D97706"),
@@ -156,7 +156,7 @@ def render_dashboard():
         recent_logs = get_audit_logs()[:5]
         if recent_logs:
             st.write("")
-            st.markdown("##### 📜 Latest activity")
+            section_label("Latest activity", "success", "document")
             for entry in recent_logs:
                 st.markdown(
                     f"<div class='timeline-item'><div class='timeline-time'>"

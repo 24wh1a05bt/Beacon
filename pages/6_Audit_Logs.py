@@ -13,7 +13,7 @@ user = require_login()
 inject_css()
 page_sidebar(user, logout_fn=logout)
 
-hero("Audit Logs", "Complete, append-only log of every AI decision and human action — SDRs can view but not delete entries.", "📜")
+hero("Audit Logs", "Complete, append-only log of every AI decision and human action — SDRs can view but not delete entries.", "document")
 
 leads = get_leads()
 lead_map = {l["id"]: f"#{l['id']} {l['name']} ({l['company']})" for l in leads}
@@ -21,10 +21,10 @@ all_logs = get_audit_logs()
 
 action_types = sorted(set(l["action"] for l in all_logs))
 kpi_row([
-    ("Total Events", len(all_logs), "logged", "📜", "primary"),
-    ("Leads Tracked", len(lead_map), "", "📋", "unscored"),
-    ("Distinct Actions", len(action_types), "types", "🧩", "beacon"),
-    ("Contributors", len(set(l["actor"] for l in all_logs)) if all_logs else 0, "actors", "👥", "success"),
+    ("Total Events", len(all_logs), "logged", "document", "primary"),
+    ("Leads Tracked", len(lead_map), "", "list", "unscored"),
+    ("Distinct Actions", len(action_types), "types", "layers", "beacon"),
+    ("Contributors", len(set(l["actor"] for l in all_logs)) if all_logs else 0, "actors", "users", "success"),
 ])
 st.write("")
 
@@ -55,4 +55,4 @@ if logs:
         csv = df.to_csv(index=False).encode()
         st.download_button("⬇️ Export audit log (CSV)", csv, "audit_log.csv", "text/csv")
 else:
-    empty_state("No matching log entries.", "📜")
+    empty_state("No matching log entries.", "document")

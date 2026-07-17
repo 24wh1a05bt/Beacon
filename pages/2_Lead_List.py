@@ -7,7 +7,7 @@ from auth import require_login, current_user, logout
 from database import get_leads, update_lead, upsert_enrichment, get_icp, log_action
 from enrichment import enrich_lead
 from scoring import score_lead
-from theme import inject_css, page_sidebar, hero, kpi_row, empty_state
+from theme import inject_css, page_sidebar, hero, kpi_row, empty_state, section_label
 from ai_client import get_api_key
 
 st.set_page_config(page_title="Lead List · Beacon", page_icon="📋", layout="wide")
@@ -16,7 +16,7 @@ user = current_user()
 inject_css()
 page_sidebar(user, logout_fn=logout)
 
-hero("Lead List", "Filter, enrich, score, and classify every lead against your Ideal Customer Profile.", "📋")
+hero("Lead List", "Filter, enrich, score, and classify every lead against your Ideal Customer Profile.", "list")
 
 use_ai = bool(get_api_key())
 if use_ai:
@@ -27,11 +27,11 @@ else:
 
 all_leads = get_leads()
 kpi_row([
-    ("Total", len(all_leads), "leads in system", "📋", "primary"),
-    ("Hot", len([l for l in all_leads if l["classification"] == "Hot"]), "", "🔴", "hot"),
-    ("Nurture", len([l for l in all_leads if l["classification"] == "Nurture"]), "", "🟡", "nurture"),
-    ("Disqualified", len([l for l in all_leads if l["classification"] == "Disqualified"]), "", "⚪", "disqualified"),
-    ("Unscored", len([l for l in all_leads if l["classification"] == "Unscored"]), "need processing", "🔵", "unscored"),
+    ("Total", len(all_leads), "leads in system", "inbox", "primary"),
+    ("Hot", len([l for l in all_leads if l["classification"] == "Hot"]), "", "flame", "hot"),
+    ("Nurture", len([l for l in all_leads if l["classification"] == "Nurture"]), "", "leaf", "nurture"),
+    ("Disqualified", len([l for l in all_leads if l["classification"] == "Disqualified"]), "", "x-circle", "disqualified"),
+    ("Unscored", len([l for l in all_leads if l["classification"] == "Unscored"]), "need processing", "help-circle", "unscored"),
 ])
 st.write("")
 
@@ -97,7 +97,7 @@ if leads:
     )
 
     st.divider()
-    st.subheader("Open a lead")
+    section_label("Open a lead", "primary", "search")
     options = {f"#{l['id']} — {l['name']} ({l['company']})": l["id"] for l in leads}
     c1, c2 = st.columns([3, 1])
     choice = c1.selectbox("Select a lead to view details", list(options.keys()), label_visibility="collapsed")
@@ -105,4 +105,4 @@ if leads:
         st.session_state["selected_lead_id"] = options[choice]
         st.switch_page("pages/3_Lead_Details.py")
 else:
-    empty_state("No leads match these filters. Try clearing the search or adding new leads.", "🔍")
+    empty_state("No leads match these filters. Try clearing the search or adding new leads.", "search")

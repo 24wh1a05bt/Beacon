@@ -13,14 +13,14 @@ user = current_user()
 inject_css()
 page_sidebar(user, logout_fn=logout)
 
-hero("Email Approval", "No email is ever sent automatically — every AI draft requires explicit human approval.", "✉️")
+hero("Email Approval", "No email is ever sent automatically — every AI draft requires explicit human approval.", "mail")
 
 all_drafts = get_all_drafts()
 kpi_row([
-    ("Pending Review", len([d for d in all_drafts if d["status"] == "Pending Review"]), "awaiting you", "⏳", "nurture"),
-    ("Approved", len([d for d in all_drafts if d["status"] == "Approved"]), "queued to send", "✅", "success"),
-    ("Sent", len([d for d in all_drafts if d["status"] == "Sent"]), "delivered", "📤", "unscored"),
-    ("Rejected", len([d for d in all_drafts if d["status"] == "Rejected"]), "declined", "✕", "hot"),
+    ("Pending Review", len([d for d in all_drafts if d["status"] == "Pending Review"]), "awaiting you", "clock", "nurture"),
+    ("Approved", len([d for d in all_drafts if d["status"] == "Approved"]), "queued to send", "check-circle", "success"),
+    ("Sent", len([d for d in all_drafts if d["status"] == "Sent"]), "delivered", "send", "unscored"),
+    ("Rejected", len([d for d in all_drafts if d["status"] == "Rejected"]), "declined", "x-circle", "hot"),
 ])
 st.write("")
 
@@ -30,7 +30,7 @@ drafts = get_all_drafts(status=None if status_filter == "All" else status_filter
 drafts = sorted(drafts, key=lambda d: get_lead(d["lead_id"])["score"], reverse=True)
 
 if not drafts:
-    empty_state("No email drafts in this filter.", "✉️")
+    empty_state("No email drafts in this filter.", "mail")
     st.stop()
 
 for draft in drafts:

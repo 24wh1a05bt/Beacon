@@ -11,7 +11,7 @@ from enrichment import enrich_lead
 from scoring import score_lead
 from email_agent import generate_email
 from theme import (inject_css, page_sidebar, hero, classification_badge, avatar_initials,
-                    chip, empty_state, COLORS)
+                    chip, empty_state, COLORS, CLASS_STYLE)
 from ai_client import get_api_key
 
 st.set_page_config(page_title="Lead Details · Beacon", page_icon="🔍", layout="wide")
@@ -20,11 +20,11 @@ user = current_user()
 inject_css()
 page_sidebar(user, logout_fn=logout)
 
-hero("Lead Details", "Full profile, enrichment data, explainable scoring, and routing — all in one place.", "🔍")
+hero("Lead Details", "Full profile, enrichment data, explainable scoring, and routing — all in one place.", "search")
 
 leads = get_leads()
 if not leads:
-    empty_state("No leads yet. Add one from Lead Intake.", "📥")
+    empty_state("No leads yet. Add one from Lead Intake.", "inbox")
     st.stop()
 
 default_id = st.session_state.get("selected_lead_id", leads[0]["id"])
@@ -38,10 +38,17 @@ lead = get_lead(lead_id)
 enrichment = get_enrichment(lead_id)
 icp = get_icp()
 
-st.markdown('<div class="card">', unsafe_allow_html=True)
+class_kind = CLASS_STYLE.get(lead["classification"], ("primary", "•"))[0]
+accent = COLORS.get(class_kind, COLORS["primary"])
+accent_soft = COLORS.get(f"{class_kind}_soft", COLORS["primary_soft"])
+
+st.markdown(
+    f'<div class="card" style="border-left-color:{accent};background:linear-gradient(135deg, {accent_soft} 0%, #FFFFFF 55%);">',
+    unsafe_allow_html=True,
+)
 col1, col2, col3 = st.columns([0.4, 2, 1])
 with col1:
-    st.markdown(avatar_initials(lead["name"], size=56), unsafe_allow_html=True)
+    st.markdown(avatar_initials(lead["name"], size=60), unsafe_allow_html=True)
 with col2:
     st.markdown(f"### {lead['name']}")
     st.write(f"**{lead['role'] or '—'}** at **{lead['company']}**")
@@ -83,7 +90,7 @@ with t1:
                 enrichment["funding"], enrichment["decision_maker_status"]]
         st.markdown("".join(chip(t) for t in tags if t), unsafe_allow_html=True)
     else:
-        empty_state("No enrichment data yet. Click 'Run enrichment' above.", "🧬")
+        empty_state("No enrichment data yet. Click 'Run enrichment' above.", "sparkle")
 
 with t2:
     c1, c2 = st.columns([1, 3])
@@ -152,7 +159,7 @@ with t3:
         st.caption("Routing: Lead → Archive → Reason Logged")
         st.warning(f"Disqualified reason: {lead['classification_reason']}")
     else:
-        empty_state("Score this lead to determine routing.", "🎯")
+        empty_state("Score this lead to determine routing.", "target")
 
 with t4:
     logs = get_audit_logs(lead_id)
@@ -166,4 +173,4 @@ with t4:
                 unsafe_allow_html=True,
             )
     else:
-        empty_state("No audit history for this lead yet.", "📜")
+        empty_state("No audit history for this lead yet.", "document")

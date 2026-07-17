@@ -14,13 +14,13 @@ user = current_user()
 inject_css()
 page_sidebar(user, logout_fn=logout)
 
-hero("Lead Intake", "Accept leads from CSV, Excel, manual entry, or the API. Every import is logged to the audit trail.", "📥")
+hero("Lead Intake", "Accept leads from CSV, Excel, manual entry, or the API. Every import is logged to the audit trail.", "inbox")
 
 leads_today = [l for l in get_leads() if l.get("created_at", "").startswith(pd.Timestamp.utcnow().strftime("%Y-%m-%d"))]
 kpi_row([
-    ("Total Leads", len(get_leads()), "All time", "📋", "primary"),
-    ("Added Today", len(leads_today), "Since midnight UTC", "✨", "beacon"),
-    ("Intake Channels", 4, "CSV · Excel · Manual · API", "🔌", "success"),
+    ("Total Leads", len(get_leads()), "All time", "inbox", "primary"),
+    ("Added Today", len(leads_today), "Since midnight UTC", "sparkle", "beacon"),
+    ("Intake Channels", 4, "CSV · Excel · Manual · API", "plug", "success"),
 ])
 st.write("")
 
